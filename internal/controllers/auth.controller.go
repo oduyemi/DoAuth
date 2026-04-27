@@ -191,9 +191,7 @@ func RefreshToken(c *fiber.Ctx) error {
 	}
 
 	userID := claims["user_id"].(string)
-
 	objID, _ := primitive.ObjectIDFromHex(userID)
-
 	var user models.User
 	err = collection.FindOne(context.Background(), bson.M{"_id": objID}).Decode(&user)
 	if err != nil || user.RefreshToken != body.RefreshToken {
