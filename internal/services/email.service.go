@@ -10,7 +10,7 @@ func SendOTPEmail(to string, otp string) error {
     from := os.Getenv("SMTP_USER")
     password := os.Getenv("SMTP_PASS")
     smtpHost := os.Getenv("SMTP_HOST")
-    smtpPort := os.Getenv("SMTP_PORT") || 465
+    smtpPort := os.Getenv("SMTP_PORT")
 
     msg := []byte(fmt.Sprintf(
         "Subject: Your OTP Code\n\nYour OTP is: %s\nIt expires in 5 minutes.",
