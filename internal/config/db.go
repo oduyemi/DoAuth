@@ -11,6 +11,7 @@ import (
 )
 
 var DB *mongo.Database
+var UserCollection *mongo.Collection
 
 func DbConnect() {
 	client, err := mongo.NewClient(
@@ -32,5 +33,6 @@ func DbConnect() {
 	}
 
 	DB = client.Database("doauthdb")
+	UserCollection = DB.Collection("users")
 	log.Println("Connected to MongoDB successfully")
 }

@@ -6,5 +6,5 @@ import (
 )
 
 func GetUserCollection() *mongo.Collection {
-	return config.DB.Collection("users")
+	return config.UserCollection
 }

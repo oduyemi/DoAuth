@@ -4,6 +4,7 @@ import (
 	"log"
 
 	"doauth/internal/config"
+	"doauth/internal/models"
 	"doauth/internal/routes"
 
 	"github.com/gofiber/fiber/v2"
@@ -16,6 +17,11 @@ func main() {
 	}
 
 	config.DbConnect()
+	err := models.CreateUserIndexes(config.UserCollection)
+	if err != nil {
+		log.Fatal("Failed to create indexes:", err)
+	}
+
 	app := fiber.New()
 	routes.SetupRoutes(app)
 	log.Fatal(app.Listen(":3000"))
