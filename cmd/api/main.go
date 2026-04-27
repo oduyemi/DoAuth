@@ -1,15 +1,16 @@
 package main
 
 import (
+	"doauthapp/internal/config"
+	"doauth/internal/routes"
 	"github.com/gofiber/fiber/v2"
+	"github.com/joho/godotenv"
 )
 
 func main() {
 	app := fiber.New()
 
-	app.Get("/", func(c *fiber.Ctx) error {
-		return c.SendString("Welcome to DoAuth API!")
-	})
+	routes.SetupRoutes(app)
 
 	app.Listen(":3000")
 }
