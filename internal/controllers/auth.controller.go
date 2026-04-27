@@ -203,6 +203,57 @@ func RefreshToken(c *fiber.Ctx) error {
 	return c.JSON(fiber.Map{"access_token": newAccess})
 }
 
+// RESEND OTP
+func ResendOTP(c *fiber.Ctx) error {
+	collection := repository.GetUserCollection()
+
+	var body struct {
+		Email string
+	}
+
+	if err := c.BodyParser(&body); err != nil {
+		return c.Status(400).JSON(fiber.Map{"error": "Invalid input"})
+	}
+
+	email := strings.ToLower(strings.TrimSpace(body.Email))
+	var user models.User
+	err := collection.FindOne(context.Background(), bson.M{"email": email}).Decode(&user)
+	if err != nil {
+		return c.Status(400).JSON(fiber.Map{"error": "User not found"})
+	}
+
+	if user.IsVerified {
+		return c.Status(400).JSON(fiber.Map{"error": "User already verified"})
+	}
+
+	if time.Now().Before(user.OTPExpiresAt.Add(-4 * time.Minute)) {
+		return c.Status(429).JSON(fiber.Map{"error": "Wait before requesting new OTP"})
+	}
+
+	otp, err := services.GenerateOTP()
+	if err != nil {
+		return c.Status(500).JSON(fiber.Map{"error": "Failed to generate OTP"})
+	}
+
+	_, err = collection.UpdateOne(context.Background(),
+		bson.M{"_id": user.ID},
+		bson.M{
+			"$set": bson.M{
+				"otp":            otp,
+				"otp_expires_at": time.Now().Add(5 * time.Minute),
+			},
+		},
+	)
+
+	if err != nil {
+		return c.Status(500).JSON(fiber.Map{"error": "Failed to update OTP"})
+	}
+
+	go services.SendOTPEmail(email, otp)
+
+	return c.JSON(fiber.Map{"message": "OTP resent"})
+}
+
 
 // LOGOUT 
 func Logout(c *fiber.Ctx) error {

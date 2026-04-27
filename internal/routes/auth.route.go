@@ -11,4 +11,7 @@ func AuthRoutes(app *fiber.App) {
 	api.Post("/register", controllers.Register)
 	api.Post("/verify-otp", controllers.VerifyOTP)
 	api.Post("/login", controllers.Login)
+	api.Post("/refresh-token", controllers.RefreshToken)
+	api.Post("/resend-otp", controllers.ResendOTP)
+	api.Post("/logout", controllers.Logout)
 }
