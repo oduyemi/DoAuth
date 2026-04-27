@@ -14,7 +14,7 @@ var DB *mongo.Database
 
 func dbConnect() {
 	client, err := mongo.NewClient(
-		options.Client().ApplyURI(os.Getenv("MONGO_URI")),
+		options.Client().ApplyURI(os.Getenv("MONGODB_URI")),
 	)
 	if err != nil {
 		log.Fatal("Failed to create MongoDB client:", err)
