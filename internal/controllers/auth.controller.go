@@ -1,7 +1,6 @@
 package controllers
 
 import (
-    // "doauth/internal/config"
     "doauth/internal/models"
 	"doauth/internal/repository"
     "doauth/internal/services"
@@ -44,7 +43,10 @@ func Register(c *fiber.Ctx) error {
         return c.Status(500).JSON(fiber.Map{"error": "Failed to hash password"})
     }
 
-    otp := services.GenerateOTP()
+    otp, err := services.GenerateOTP()
+	if err != nil {
+		return c.Status(500).JSON(fiber.Map{"error": "Failed to generate OTP"})
+	}
 
     user := models.User{
         Name:         body.Name,
