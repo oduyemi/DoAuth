@@ -11,7 +11,7 @@ import (
     "go.mongodb.org/mongo-driver/bson"
 )
 
-var userCollection = config.DB.Collection("users")
+collection := getUserCollection()
 
 // Register
 func Register(c *fiber.Ctx) error {
