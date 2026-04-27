@@ -1,8 +1,9 @@
 package controllers
 
 import (
-    "doauth/internal/config"
+    // "doauth/internal/config"
     "doauth/internal/models"
+	"doauth/internal/repository"
     "doauth/internal/services"
     "doauth/pkg/utils"
     "context"
@@ -11,10 +12,12 @@ import (
     "go.mongodb.org/mongo-driver/bson"
 )
 
-collection := getUserCollection()
+
+
 
 // Register
 func Register(c *fiber.Ctx) error {
+	collection := repository.GetUserCollection()
     var body struct {
         Name            string
         Email           string
@@ -31,7 +34,7 @@ func Register(c *fiber.Ctx) error {
     }
 
     var existing models.User
-    err := userCollection.FindOne(context.Background(), bson.M{"email": body.Email}).Decode(&existing)
+    err := collection.FindOne(context.Background(), bson.M{"email": body.Email}).Decode(&existing)
     if err == nil {
         return c.Status(400).JSON(fiber.Map{"error": "Email already exists"})
     }
@@ -53,7 +56,7 @@ func Register(c *fiber.Ctx) error {
         CreatedAt:    time.Now(),
     }
 
-    _, err = userCollection.InsertOne(context.Background(), user)
+    _, err = collection.InsertOne(context.Background(), user)
     if err != nil {
         return c.Status(500).JSON(fiber.Map{"error": "User creation failed"})
     }
@@ -66,6 +69,7 @@ func Register(c *fiber.Ctx) error {
 
 // Verify OTP
 func VerifyOTP(c *fiber.Ctx) error {
+	collection := repository.GetUserCollection()
     var body struct {
         Email string
         OTP   string
@@ -73,12 +77,12 @@ func VerifyOTP(c *fiber.Ctx) error {
 
     c.BodyParser(&body)
     var user models.User
-    userCollection.FindOne(context.Background(), bson.M{"email": body.Email}).Decode(&user)
+    collection.FindOne(context.Background(), bson.M{"email": body.Email}).Decode(&user)
     if user.OTP != body.OTP || time.Now().After(user.OTPExpiresAt) {
         return c.Status(400).JSON(fiber.Map{"error": "Invalid OTP"})
     }
 
-    userCollection.UpdateOne(context.Background(),
+    collection.UpdateOne(context.Background(),
         bson.M{"email": body.Email},
         bson.M{"$set": bson.M{"is_verified": true}},
     )
@@ -88,6 +92,7 @@ func VerifyOTP(c *fiber.Ctx) error {
 
 // Login
 func Login(c *fiber.Ctx) error {
+	collection := repository.GetUserCollection()
     var body struct {
         Email    string
         Password string
@@ -95,7 +100,7 @@ func Login(c *fiber.Ctx) error {
 
     c.BodyParser(&body)
     var user models.User
-    err := userCollection.FindOne(context.Background(), bson.M{"email": body.Email}).Decode(&user)
+    err := collection.FindOne(context.Background(), bson.M{"email": body.Email}).Decode(&user)
     if err != nil {
         return c.Status(400).JSON(fiber.Map{"error": "User not found"})
     }
@@ -108,7 +113,7 @@ func Login(c *fiber.Ctx) error {
         return c.Status(403).JSON(fiber.Map{"error": "Verify OTP first"})
     }
 
-	userCollection.UpdateOne(context.Background(),
+	collection.UpdateOne(context.Background(),
 		bson.M{"_id": user.ID},
 		bson.M{"$set": bson.M{"last_login": time.Now()}},
 	)

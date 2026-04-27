@@ -12,7 +12,7 @@ import (
 
 var DB *mongo.Database
 
-func dbConnect() {
+func DbConnect() {
 	client, err := mongo.NewClient(
 		options.Client().ApplyURI(os.Getenv("MONGODB_URI")),
 	)

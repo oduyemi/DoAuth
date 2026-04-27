@@ -15,13 +15,8 @@ func main() {
 		log.Println(".env file not found")
 	}
 
-	config.dbConnect()
+	config.DbConnect()
 	app := fiber.New()
 	routes.SetupRoutes(app)
-	log.fatal(app.Listen(":3000"))
+	log.Fatal(app.Listen(":3000"))
 }
-
-package main
-
-
-

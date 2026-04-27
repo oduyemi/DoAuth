@@ -1,10 +1,10 @@
-package controllers
+package repository
 
 import (
 	"doauth/internal/config"
 	"go.mongodb.org/mongo-driver/mongo"
 )
 
-func getUserCollection() *mongo.Collection {
+func GetUserCollection() *mongo.Collection {
 	return config.DB.Collection("users")
 }
